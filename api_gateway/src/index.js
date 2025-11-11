@@ -9,6 +9,9 @@ import dotenv from 'dotenv';
 import { v4 as uuidv4 } from 'uuid';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import swaggerUi from 'swagger-ui-express';
+import { readFileSync } from 'fs';
+import yaml from 'js-yaml';
 
 dotenv.config();
 
@@ -26,14 +29,12 @@ app.use(cors({
   credentials: true
 }));
 
-app.use(express.json());
-
 // Serve static files
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 // In container: /app/src -> /app/public
 // In local: ./src -> ./public
-const publicPath = join(__dirname, '../../public');
+const publicPath = '/app/public';
 logger.info({ publicPath }, 'Serving static files from');
 app.use(express.static(publicPath));
 
@@ -54,6 +55,35 @@ app.get('/', (req, res) => {
     }
   });
 });
+
+// Swagger UI setup
+try {
+  // Try container path first, then local development path
+  const openApiPath = process.env.NODE_ENV === 'production' 
+    ? '/app/docs/openapi.yaml'
+    : join(__dirname, '../../docs/openapi.yaml');
+  const openApiContent = readFileSync(openApiPath, 'utf8');
+  const openApiSpec = yaml.load(openApiContent);
+  
+  // Swagger UI options
+  const swaggerOptions = {
+    customCss: '.swagger-ui .topbar { display: none }',
+    customSiteTitle: 'Construction Company API Documentation',
+    customfavIcon: '/favicon.ico'
+  };
+  
+  app.use('/api-docs', swaggerUi.serve);
+  app.get('/api-docs', swaggerUi.setup(openApiSpec, swaggerOptions));
+  
+  // JSON endpoint for OpenAPI spec
+  app.get('/api-docs.json', (req, res) => {
+    res.json(openApiSpec);
+  });
+  
+  logger.info('Swagger UI available at /api-docs');
+} catch (error) {
+  logger.warn({ error }, 'Failed to load OpenAPI specification, Swagger UI will not be available');
+}
 
 // Request ID middleware
 app.use((req, res, next) => {

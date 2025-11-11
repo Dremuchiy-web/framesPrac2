@@ -16,3 +16,4 @@ WHERE email = 'admin@example.com';
 --   ARRAY['user', 'admin']::TEXT[]
 -- );
 
+
