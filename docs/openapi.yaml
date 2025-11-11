@@ -41,13 +41,44 @@ paths:
               schema:
                 $ref: '#/components/schemas/RegisterResponse'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Ошибка валидации данных
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingName:
+                  summary: Отсутствует обязательное поле name
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: "name: Required"
+                shortPassword:
+                  summary: Пароль слишком короткий
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: "password: Password must be at least 6 characters"
+                invalidEmail:
+                  summary: Неверный формат email
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: "email: Invalid email format"
         '409':
           description: Пользователь с таким email уже существует
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                error:
+                  code: USER_EXISTS
+                  message: User with this email already exists
 
   /users/v1/login:
     post:
@@ -343,13 +374,16 @@ components:
         email:
           type: string
           format: email
-          example: user@example.com
+          description: Уникальный email адрес пользователя
+          example: newuser@example.com
         password:
           type: string
           minLength: 6
+          description: Пароль (минимум 6 символов)
           example: password123
         name:
           type: string
+          description: Имя пользователя (обязательное поле)
           example: John Doe
 
     LoginRequest:
@@ -479,6 +513,8 @@ components:
               $ref: '#/components/schemas/User'
             token:
               type: string
+              description: JWT токен для авторизации. Используйте этот токен в заголовке Authorization Bearer
+              example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxMjM0NTY3OCIsImVtYWlsIjoidXNlckBleGFtcGxlLmNvbSIsInJvbGVzIjpbInVzZXIiXSwiaWF0IjoxNjAwMDAwMDAwfQ.example_signature
 
     UserResponse:
       type: object

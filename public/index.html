@@ -254,9 +254,23 @@
                 <button type="submit" class="btn">Войти</button>
             </form>
             <div id="loginResult"></div>
-            <div id="tokenDisplay" style="display:none;">
-                <strong>Токен сохранен!</strong>
-                <div class="token-display" id="tokenValue"></div>
+            <div id="tokenDisplay" style="display:none; margin-top: 20px; padding: 15px; background: #f0f9ff; border: 2px solid #3b82f6; border-radius: 8px;">
+                <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                    <span style="font-size: 24px; margin-right: 10px;">🔑</span>
+                    <h3 style="margin: 0; color: #3b82f6;">Токен для Swagger UI</h3>
+                </div>
+                <p style="margin: 10px 0; font-size: 14px; color: #666;">
+                    <strong>Инструкция:</strong> Скопируйте токен ниже и используйте его в Swagger UI (кнопка "Authorize" в правом верхнем углу)
+                </p>
+                <div style="background: white; padding: 10px; border-radius: 5px; margin: 10px 0;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div class="token-display" id="tokenValue" style="flex: 1; word-break: break-all; font-size: 12px;"></div>
+                        <button onclick="copyToken()" style="background: #3b82f6; color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer; font-size: 14px;">📋 Копировать</button>
+                    </div>
+                </div>
+                <p style="margin: 10px 0 0 0; font-size: 13px; color: #059669;">
+                    ✅ Токен готов к использованию! Откройте <a href="/api-docs" target="_blank" style="color: #3b82f6; text-decoration: underline;">Swagger UI</a> и нажмите "Authorize"
+                </p>
             </div>
         </div>
         
@@ -676,6 +690,24 @@
                     document.getElementById('adminSection').style.display = 'none';
                     document.getElementById('ordersTitleHint').textContent = '(Только ваши заказы)';
                 }
+            }
+        }
+        
+        // Функция копирования токена
+        function copyToken() {
+            if (authToken) {
+                navigator.clipboard.writeText(authToken).then(() => {
+                    const btn = event.target;
+                    const originalText = btn.textContent;
+                    btn.textContent = '✅ Скопировано!';
+                    btn.style.background = '#10b981';
+                    setTimeout(() => {
+                        btn.textContent = originalText;
+                        btn.style.background = '#3b82f6';
+                    }, 2000);
+                }).catch(err => {
+                    alert('Не удалось скопировать токен. Скопируйте вручную.');
+                });
             }
         }
         
